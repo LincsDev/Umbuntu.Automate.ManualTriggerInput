@@ -9,10 +9,12 @@ Automate's built-in Manual Trigger starts an automation with no data. This packa
 
 ## Requirements
 
-- Umbraco CMS 18
-- Umbraco Automate 18.5 or later
+- Umbraco CMS 17 LTS (17.4 or later) or Umbraco CMS 18
+- Umbraco Automate 17 or 18
 
 ## Installation
+
+Install `Umbraco.Automate` first so NuGet resolves the version matching your Umbraco major, then add this package:
 
 ```bash
 dotnet add package Umbuntu.Automate.ManualTriggerInput
@@ -75,7 +77,7 @@ Issues and pull requests are welcome at [github.com/LincsDev/Umbuntu.Automate.Ma
 The backoffice client lives in `src/Umbuntu.Automate.ManualTriggerInput/Client`. `dotnet build` builds it automatically, which needs Node.js 22 or later. Run `npm run watch` in that folder for development builds with source maps.
 
 - **Tests:** `dotnet test --project tests/Umbuntu.Automate.ManualTriggerInput.Tests`
-- **Test site:** `dotnet run --project src/Umbuntu.Automate.ManualTriggerInput.TestSite` starts Umbraco and Automate with the package referenced directly. It uses a local SQLite database, and an admin user is created on first run. The admin's credentials are in `appsettings.Development.json` and are for local testing only. The site also adds an API user (`automate-api@example.test`), a **Test** workspace that uses it as its service account, and a published **Log trigger input** automation. To check the trigger end to end, choose **Run with input…** on that automation. The text you enter then appears in the site's log as `Run with input: …`. If any of these are deleted, they're created again on the next start.
+- **Test site:** `dotnet run --project src/Umbuntu.Automate.ManualTriggerInput.TestSite` starts Umbraco and Automate with the package referenced directly (defaults to Umbraco 18; pass `-p:UmbracoMajor=17` to run against Umbraco 17 LTS). It uses a local SQLite database, and an admin user is created on first run. The admin's credentials are in `appsettings.Development.json` and are for local testing only. The site also adds an API user (`automate-api@example.test`), a **Test** workspace that uses it as its service account, and a published **Log trigger input** automation. To check the trigger end to end, choose **Run with input…** on that automation. The text you enter then appears in the site's log as `Run with input: …`. If any of these are deleted, they're created again on the next start.
 
 ### Releasing
 
