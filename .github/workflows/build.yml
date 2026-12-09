@@ -49,6 +49,9 @@ jobs:
       - name: Test
         run: dotnet test --project tests/Umbuntu.Automate.ManualTriggerInput.Tests --configuration Release --no-build
 
+      - name: Build test site (Umbraco 17 LTS)
+        run: dotnet build src/Umbuntu.Automate.ManualTriggerInput.TestSite --configuration Release -p:UmbracoMajor=17
+
       # Pack WITH a build (no --no-build): static web assets are only packed as staticwebassets/
       # when the pack runs the static web assets pipeline; --no-build puts them under content/.
       - name: Pack
@@ -87,8 +90,8 @@ jobs:
             || { echo "::error::umbraco-package.json doesn't match package $version:"; echo "$manifest"; exit 1; }
 
           # The Marketplace reads compatibility from the direct Umbraco.Cms.* dependency range.
-          unzip -p "$nupkg" '*.nuspec' | grep -q 'id="Umbraco.Cms.Core" version="\[18' \
-            || { echo "::error::Umbraco.Cms.Core dependency range missing or not Umbraco 18"; exit 1; }
+          unzip -p "$nupkg" '*.nuspec' | grep -q 'id="Umbraco.Cms.Core" version="\[17\.4\.0, 19\.0\.0)"' \
+            || { echo "::error::Umbraco.Cms.Core dependency range missing or does not cover Umbraco 17 and 18"; exit 1; }
 
           echo "Package $version looks good."
 

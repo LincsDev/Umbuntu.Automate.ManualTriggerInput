@@ -10,7 +10,7 @@ updates:
       - dependency-name: Umbraco.Cms.Core
       - dependency-name: Umbraco.Automate.Core
       - dependency-name: Umbraco.Automate.Web
-      # Test site: stay on Umbraco/Automate 18 until the package supports the next major.
+      # Test site: stay on the supported Umbraco/Automate majors until the package supports the next one.
       - dependency-name: Umbraco.*
         update-types: [version-update:semver-major]
     groups:

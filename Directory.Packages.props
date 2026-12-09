@@ -1,16 +1,18 @@
 <Project>
   <PropertyGroup>
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+    <!-- Switch between Umbraco 17 LTS and 18 for the test site (e.g. -p:UmbracoMajor=17). -->
+    <UmbracoMajor Condition="'$(UmbracoMajor)' == ''">18</UmbracoMajor>
   </PropertyGroup>
 
   <!-- Ranges are published as the package's dependency ranges; NuGet restores the lowest version
        in each, so the package is compiled against the oldest version it claims to support.
        Umbraco.Cms.Core is the direct dependency the Umbraco Marketplace reads for compatibility.
-       18.1.0 is the minimum Umbraco.Automate 18.5 itself requires. -->
+       17.4.0 is the minimum Umbraco.Automate 17.0 itself requires. -->
   <ItemGroup>
-    <PackageVersion Include="Umbraco.Cms.Core" Version="[18.1.0, 19.0.0)" />
-    <PackageVersion Include="Umbraco.Automate.Core" Version="[18.5.0, 19.0.0)" />
-    <PackageVersion Include="Umbraco.Automate.Web" Version="[18.5.0, 19.0.0)" />
+    <PackageVersion Include="Umbraco.Cms.Core" Version="[17.4.0, 19.0.0)" />
+    <PackageVersion Include="Umbraco.Automate.Core" Version="[17.0.0, 19.0.0)" />
+    <PackageVersion Include="Umbraco.Automate.Web" Version="[17.0.0, 19.0.0)" />
   </ItemGroup>
 
   <!-- Build-time only. -->
@@ -24,11 +26,19 @@
     <PackageVersion Include="NSubstitute" Version="6.2.0" />
   </ItemGroup>
 
-  <!-- Test site only (never part of the package): a current Umbraco 18 + Automate install. -->
-  <ItemGroup>
+  <!-- Test site only (never part of the package): a current Umbraco + Automate install.
+       Defaults to Umbraco 18; pass -p:UmbracoMajor=17 to test against Umbraco 17 LTS. -->
+  <ItemGroup Condition="'$(UmbracoMajor)' == '18'">
     <PackageVersion Include="Umbraco.Cms" Version="18.2.0" />
     <PackageVersion Include="Umbraco.Cms.DevelopmentMode.Backoffice" Version="18.2.0" />
     <PackageVersion Include="Umbraco.Automate" Version="18.5.0" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(UmbracoMajor)' == '17'">
+    <PackageVersion Include="Umbraco.Cms" Version="17.8.3" />
+    <PackageVersion Include="Umbraco.Cms.DevelopmentMode.Backoffice" Version="17.8.3" />
+    <PackageVersion Include="Umbraco.Automate" Version="17.6.1" />
+  </ItemGroup>
+  <ItemGroup>
     <PackageVersion Include="Microsoft.ICU.ICU4C.Runtime" Version="72.1.0.3" />
   </ItemGroup>
 </Project>
