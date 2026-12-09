@@ -6,6 +6,11 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-09
+
+### Added
+- Umbraco 17 LTS support (Umbraco CMS 17.4+ and Umbraco Automate 17.0+).
+
 ### Changed
 - The input size limit now lives with Automate's own settings, as `Umbraco:Automate:ManualTriggerInput:MaxInputBytes`.
 
