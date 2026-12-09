@@ -29,9 +29,9 @@
   <!-- Test site only (never part of the package): a current Umbraco + Automate install.
        Defaults to Umbraco 18; pass -p:UmbracoMajor=17 to test against Umbraco 17 LTS. -->
   <ItemGroup Condition="'$(UmbracoMajor)' == '18'">
-    <PackageVersion Include="Umbraco.Cms" Version="18.2.0" />
-    <PackageVersion Include="Umbraco.Cms.DevelopmentMode.Backoffice" Version="18.2.0" />
-    <PackageVersion Include="Umbraco.Automate" Version="18.5.0" />
+    <PackageVersion Include="Umbraco.Cms" Version="18.3.3" />
+    <PackageVersion Include="Umbraco.Cms.DevelopmentMode.Backoffice" Version="18.3.3" />
+    <PackageVersion Include="Umbraco.Automate" Version="18.6.1" />
   </ItemGroup>
   <ItemGroup Condition="'$(UmbracoMajor)' == '17'">
     <PackageVersion Include="Umbraco.Cms" Version="17.8.3" />
