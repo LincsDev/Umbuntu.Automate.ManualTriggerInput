@@ -6,6 +6,14 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-10
+
+### Added
+- Umbraco 19 and Umbraco Automate 19 support (.NET 11), multi-targeted alongside Umbraco 17 LTS and 18 (.NET 10).
+
+### Fixed
+- Avoid calling the deprecated `UmbOpenApiConfiguration.token()` and sending `Authorization: Bearer undefined` on Umbraco 19's cookie-based backoffice authentication.
+
 ## [1.1.0] - 2026-12-09
 
 ### Added

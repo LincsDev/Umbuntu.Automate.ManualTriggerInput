@@ -1,6 +1,9 @@
 <Project>
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
+    <!-- Switch between Umbraco 17 LTS, 18 and 19 for the test site (e.g. -p:UmbracoMajor=17).
+         Defined here (rather than Directory.Packages.props) so TestSite.csproj can choose its
+         TargetFramework from it before package versions are evaluated. -->
+    <UmbracoMajor Condition="'$(UmbracoMajor)' == ''">19</UmbracoMajor>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <LangVersion>latest</LangVersion>
