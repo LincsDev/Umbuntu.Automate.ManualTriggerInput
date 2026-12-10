@@ -17,13 +17,21 @@ export async function automationFetch(
   const config = authContext.getOpenApiConfiguration();
 
   const path = segments.map(encodeURIComponent).join("/");
+  const headers = new Headers(init.headers);
 
-  return fetch(`${config.base}${AUTOMATIONS_API}/${path}`, {
+  // Umbraco 17 and 18 expose UmbAuthContext.getLatestToken() (which config.token() delegates to)
+  // to refresh/supply a bearer token. Umbraco 19 switched to plain cookie auth, removed
+  // getLatestToken(), and deprecated config.token() (which logs a warning and resolves to
+  // undefined). Guarding on getLatestToken avoids both the deprecation warning and a malformed
+  // "Authorization: Bearer undefined" header on Umbraco 19 while relying on credentials: "include".
+  if ("getLatestToken" in authContext && typeof authContext.getLatestToken === "function") {
+    const token = await config.token();
+    if (token) headers.set("Authorization", `Bearer ${token}`);
+  }
+
+  return fetch(`${config.base ?? ""}${AUTOMATIONS_API}/${path}`, {
     ...init,
     credentials: config.credentials,
-    headers: {
-      ...init.headers,
-      Authorization: `Bearer ${await config.token()}`,
-    },
+    headers,
   });
 }

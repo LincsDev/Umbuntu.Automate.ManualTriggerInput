@@ -1,5 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk.Razor">
   <PropertyGroup>
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
     <!-- Serves the client build from /App_Plugins/... via static web assets, in the site and in the package. -->
     <StaticWebAssetBasePath>/</StaticWebAssetBasePath>
   </PropertyGroup>
@@ -45,13 +46,17 @@
 
   <!-- Depends on MinVer so $(Version) is resolved before it's stamped into umbraco-package.json.
        The version is part of the up-to-date marker so a new version (e.g. after a commit or tag)
-       re-runs the client build even when no client file changed. -->
-  <Target Name="NpmBuild" BeforeTargets="AssignTargetPaths" DependsOnTargets="NpmRestore;MinVer" Inputs="@(ClientAssetsInputs)" Outputs="$(IntermediateOutputPath)client.$(Version).complete.txt">
+       re-runs the client build even when no client file changed.
+       Runs before DispatchToInnerBuilds in multi-targeted builds (writing a TFM-independent
+       marker) so the net10.0 and net11.0 inner builds don't race on npm/vite, and before
+       AssignTargetPaths for single-TFM builds (e.g. via TestSite's ProjectReference). -->
+  <Target Name="NpmBuild" BeforeTargets="DispatchToInnerBuilds;AssignTargetPaths" DependsOnTargets="NpmRestore;MinVer" Inputs="@(ClientAssetsInputs)" Outputs="$(BaseIntermediateOutputPath)$(Configuration)\client.$(Version).complete.txt">
     <Message Importance="high" Text="Building Umbuntu.Automate.ManualTriggerInput client ($(Version))..." />
     <Exec Command="npm run build" WorkingDirectory="Client" EnvironmentVariables="PACKAGE_VERSION=$(Version)" />
     <ItemGroup>
       <_ClientBuildOutput Include="wwwroot\App_Plugins\**" />
     </ItemGroup>
-    <WriteLinesToFile File="$(IntermediateOutputPath)client.$(Version).complete.txt" Lines="@(_ClientBuildOutput)" Overwrite="true" />
+    <MakeDir Directories="$(BaseIntermediateOutputPath)$(Configuration)" />
+    <WriteLinesToFile File="$(BaseIntermediateOutputPath)$(Configuration)\client.$(Version).complete.txt" Lines="@(_ClientBuildOutput)" Overwrite="true" />
   </Target>
 </Project>

@@ -29,6 +29,12 @@ jobs:
           # MinVer needs the full history and tags to compute the version.
           fetch-depth: 0
 
+      # .NET 10 runtime is needed alongside the .NET 11 SDK so `dotnet test` can execute the
+      # net10.0 target (and MinVer 8.0).
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
       - uses: actions/setup-dotnet@v6
         with:
           global-json-file: global.json
@@ -36,7 +42,7 @@ jobs:
       # The package's client is built by an MSBuild target (npm ci + vite) during the .NET build.
       - uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version: 24
           cache: npm
           cache-dependency-path: src/Umbuntu.Automate.ManualTriggerInput/Client/package-lock.json
 
@@ -48,6 +54,9 @@ jobs:
 
       - name: Test
         run: dotnet test --project tests/Umbuntu.Automate.ManualTriggerInput.Tests --configuration Release --no-build
+
+      - name: Build test site (Umbraco 18)
+        run: dotnet build src/Umbuntu.Automate.ManualTriggerInput.TestSite --configuration Release -p:UmbracoMajor=18
 
       - name: Build test site (Umbraco 17 LTS)
         run: dotnet build src/Umbuntu.Automate.ManualTriggerInput.TestSite --configuration Release -p:UmbracoMajor=17
@@ -67,6 +76,7 @@ jobs:
 
           required=(
             "lib/net10.0/Umbuntu.Automate.ManualTriggerInput.dll"
+            "lib/net11.0/Umbuntu.Automate.ManualTriggerInput.dll"
             "README.md"
             "icon.png"
             "staticwebassets/App_Plugins/UmbuntuAutomateManualTriggerInput/umbraco-package.json"
@@ -89,9 +99,12 @@ jobs:
           jq -e --arg v "$version" '.version == $v and .id == "Umbuntu.Automate.ManualTriggerInput" and .allowTelemetry == true' <<<"$manifest" >/dev/null \
             || { echo "::error::umbraco-package.json doesn't match package $version:"; echo "$manifest"; exit 1; }
 
-          # The Marketplace reads compatibility from the direct Umbraco.Cms.* dependency range.
-          unzip -p "$nupkg" '*.nuspec' | grep -q 'id="Umbraco.Cms.Core" version="\[17\.4\.0, 19\.0\.0)"' \
+          # The Marketplace reads compatibility from the direct Umbraco.Cms.* dependency ranges.
+          nuspec=$(unzip -p "$nupkg" '*.nuspec')
+          grep -q 'id="Umbraco.Cms.Core" version="\[17\.4\.0, 19\.0\.0)"' <<<"$nuspec" \
             || { echo "::error::Umbraco.Cms.Core dependency range missing or does not cover Umbraco 17 and 18"; exit 1; }
+          grep -q 'id="Umbraco.Cms.Core" version="\[19\.0\.0, 20\.0\.0)"' <<<"$nuspec" \
+            || { echo "::error::Umbraco.Cms.Core dependency range missing or does not cover Umbraco 19"; exit 1; }
 
           echo "Package $version looks good."
 
